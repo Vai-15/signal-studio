@@ -1,7 +1,7 @@
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
-const port = Number(process.env.PORT || 3000);
+const port = Number(process.env.PORT || 3017);
 const defaultProvider = process.env.AI_PROVIDER || 'openrouter';
 const system = 'You are a creative release editor for independent music and film. Write original, specific YouTube packaging grounded in the concept. Follow the requested tone and audience in every title and description. Return only JSON with titles (3 distinct complete titles under 100 characters), description (a polished YouTube description, 70-120 words), and tags (5-8 hashtags as strings beginning with #). Do not invent credits, release links, or production facts. Use [artist / studio] and [release link] placeholders.';
 function send(res, status, data) {

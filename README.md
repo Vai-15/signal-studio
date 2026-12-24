@@ -8,7 +8,7 @@ Install Node.js 18 or newer. Start the app with
 
     node server.js
 
-Open http://localhost:3000. The **AI setup** panel is open by default.
+Open http://localhost:3017. The **AI setup** panel is open by default.
 
 ## OpenRouter
 
@@ -30,7 +30,7 @@ For unattended local use, OPENROUTER_API_KEY can also be set in the server envir
 
 ## Demo preview
 
-**Preview demo kit** uses local templates and requires no model. Opening index.html directly only supports this preview. Live generation requires the Node server at http://localhost:3000. GitHub's file viewer and static GitHub Pages cannot run the Node API.
+**Preview demo kit** uses local templates and requires no model. Opening index.html directly only supports this preview. Live generation requires the Node server at http://localhost:3017. GitHub's file viewer and static GitHub Pages cannot run the Node API.
 
 ## Built with
 

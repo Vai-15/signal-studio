@@ -32,8 +32,9 @@
 <textarea id="idea" maxlength="1800" placeholder="Describe the story, sound or feeling…"></textarea>
 <div class="field-meta"><button class="text-btn" id="example">Load an example</button><span id="count"></span></div>
 <div class="row"><div><label for="tone">Tone</label><select id="tone"><option>Cinematic</option><option>Dreamy</option><option>Intimate</option><option>Funny</option><option>High energy</option></select></div><div><label for="audience">Audience</label><select id="audience"><option>Independent creators</option><option>Indie music fans</option><option>Short film lovers</option><option>Behind the scenes fans</option></select></div></div>
-<button class="primary" id="generate">✳ &nbsp; Generate release kit</button>
-<p class="note">Local demo mode. Drafts use templates in your browser. Edit the concept or generate again to explore more options.</p>
+<button class="primary" id="generate">✳ &nbsp; Generate with AI</button>
+<button class="secondary" id="demo" style="margin-top:10px">Preview demo kit</button>
+<p class="note" id="providerNote">Start the Node server and configure an AI provider to generate live results. Demo preview works without setup.</p>
 </section>
 <section class="panel" aria-label="Release kit">
 <div class="panel-head"><h2>Release kit</h2><span class="index" id="batch">02 / Output</span></div>
@@ -161,7 +162,7 @@ function titleDirections(raw,n){
   ];
   return options[n].map(s=>s.length>100?s.slice(0,97).replace(/\s+\S*$/,'')+'…':s);
 }
-function generate(){
+function generateDemo(){
   const raw=el('idea').value.trim();
   if(!raw){el('idea').focus();notify('Add a concept first');return;}
   const clean=raw.replace(/[.!?]+$/,'');
@@ -183,6 +184,10 @@ function generate(){
   const direction=directions.find(d=>d.match.every(w=>clean.toLowerCase().includes(w)));
   const audience=el('audience').value;
   kit={titles:styledTitles(direction?direction.titles[n]:titleDirections(clean,n),clean,tone,audience),description:styledDescription(clean,tone,audience),tags:[type==='film'?'#ShortFilm':'#OriginalMusic',type==='film'?'#IndieFilm':'#IndieMusic','#'+a.replace(/[^\p{L}\p{N}]/gu,''),'#CreativeStudio','#NewRelease']};
+  renderKit(kit,'Demo draft');
+}
+function renderKit(kit,label){
+  el('mode').textContent='● '+label;
   el('titles').replaceChildren();
   kit.titles.forEach((t,i)=>{
     const row=document.createElement('div');row.className='title-card';
@@ -196,6 +201,27 @@ function generate(){
   el('placeholder').hidden=true;el('results').hidden=false;
   el('batch').textContent='02 / Batch '+String(batch+1).padStart(2,'0');batch++;
 }
+let busy=false;
+async function generate(){
+  if(busy)return;
+  const idea=el('idea').value.trim();
+  if(!idea){el('idea').focus();notify('Add a concept first');return;}
+  busy=true;el('generate').disabled=true;el('again').disabled=true;
+  el('generate').textContent='Generating with AI…';
+  try{
+    if(location.protocol==='file:')throw new Error('Run node server.js to use AI.');
+    const response=await fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idea,type,tone:el('tone').value,audience:el('audience').value,variation:batch})});
+    const data=await response.json();
+    if(!response.ok)throw new Error(data.error||'AI generation failed.');
+    kit=data;renderKit(kit,'AI generated');
+  }catch(error){
+    el('providerNote').textContent=error.message+' You can also use Preview demo kit.';
+    notify('AI generation unavailable. See the setup note.');
+  }finally{busy=false;el('generate').disabled=false;el('again').disabled=false;el('generate').textContent='✳  Generate with AI';}
+}
+if(location.protocol!=='file:')fetch('/api/config').then(r=>r.json()).then(c=>{
+  if(c.provider)el('providerNote').textContent='AI provider: '+c.provider+' · '+c.model+'. Configure it on the server before generating.';
+}).catch(()=>{});
 async function copy(text){
   try{await navigator.clipboard.writeText(text);notify('Copied to clipboard');}
   catch{const box=document.createElement('textarea');box.value=text;document.body.append(box);box.select();const ok=document.execCommand('copy');box.remove();notify(ok?'Copied to clipboard':'Copy unavailable in this browser');}
@@ -208,7 +234,8 @@ el('idea').addEventListener('input',()=>{drafts[type]=el('idea').value;updateCou
 }));
 el('example').addEventListener('click',()=>{exampleIndex=(exampleIndex+1)%examples[type].length;el('idea').value=examples[type][exampleIndex];updateCount();});
 el('generate').addEventListener('click',()=>{batch=0;generate();});
-el('again').addEventListener('click',()=>{generate();notify('New draft direction');});
+el('demo').addEventListener('click',()=>{batch=0;generateDemo();});
+el('again').addEventListener('click',()=>{if(el('mode').textContent.includes('Demo'))generateDemo();else generate();});
 document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',()=>{if(kit){const v=kit[b.dataset.copy];copy(Array.isArray(v)?v.join('\n'):v);}}));
 el('copyAll').addEventListener('click',()=>{if(kit)copy(kit.titles.join('\n')+'\n\n'+kit.description+'\n\n'+kit.tags.join(' '));});
 el('idea').value=examples.song[0];updateCount();

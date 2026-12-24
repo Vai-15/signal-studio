@@ -1,13 +1,33 @@
-# Signal / Studio — Release Idea Machine
+# Signal Studio
 
-A release workspace for independent music and film makers. Enter a concept, choose a tone and audience, and get three YouTube title options, a description, and hashtags. Generate again to explore four directions. Copy individual titles, sections, or the whole kit. Song and film concepts are preserved when switching modes.
+A release idea machine for independent song and short-film creators. Enter a concept, choose a tone and audience, and generate three YouTube titles, a description and hashtags. Generate again for another direction or copy individual sections.
 
 ## Run
 
-Open `index.html` directly in a modern browser. No install, account, server, or API key is needed for the demo generator.
+Install Node.js 18 or newer. Start the app with
 
-## Honest demo note
+    node server.js
 
-The current generator creates labelled local demo drafts using templates and curated examples. It does not call a live AI model. Four directions cycle as you generate again. A future version can connect an AI provider using a server-side key. Keep API keys out of the public repo.
+Open http://localhost:3000. The default AI provider is Ollama. Install Ollama from https://ollama.com, start it, then download the model with
 
-Built with HTML, CSS, and vanilla JavaScript.
+    ollama pull llama3.2
+
+Click **Generate with AI**. Ollama runs the model locally and needs no API key. Set the environment variable AI_MODEL to use another installed model.
+
+## OpenRouter option
+
+Create a key at https://openrouter.ai/keys. In PowerShell, set the variables for the current terminal and start the server
+
+    $env:AI_PROVIDER = "openrouter"
+    $env:OPENROUTER_API_KEY = "your-key"
+    node server.js
+
+The default OpenRouter model is openrouter/free. Free availability and quotas depend on the provider. Set AI_MODEL to use a specific model. Keep the key in the server environment and out of project files.
+
+## Demo preview
+
+**Preview demo kit** uses local templates and requires no model. Opening index.html directly also supports this preview. Live generation requires the Node server and a configured provider.
+
+## Built with
+
+HTML, CSS, vanilla JavaScript and a Node HTTP server. The server sends the concept, tone and audience to the selected model and returns a structured release kit.

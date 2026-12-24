@@ -2,9 +2,7 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const port = Number(process.env.PORT || 3000);
-const provider = process.env.AI_PROVIDER || 'ollama';
-const model = process.env.AI_MODEL || (provider === 'openrouter' ? 'openrouter/free' : 'llama3.2');
-const key = process.env.OPENROUTER_API_KEY;
+const defaultProvider = process.env.AI_PROVIDER || 'openrouter';
 const system = 'You are a creative release editor for independent music and film. Write original, specific YouTube packaging grounded in the concept. Follow the requested tone and audience in every title and description. Return only JSON with titles (3 distinct complete titles under 100 characters), description (a polished YouTube description, 70-120 words), and tags (5-8 hashtags as strings beginning with #). Do not invent credits, release links, or production facts. Use [artist / studio] and [release link] placeholders.';
 function send(res, status, data) {
   res.writeHead(status, {'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});
@@ -31,10 +29,14 @@ function parseKit(text) {
 }
 async function generate(input) {
   const {idea,type,tone,audience,variation} = input;
+  const provider = input.provider || defaultProvider;
+  const model = process.env.AI_MODEL && provider === defaultProvider ? process.env.AI_MODEL :
+    provider === 'openrouter' ? 'openrouter/free' : 'llama3.2';
+  const key = input.apiKey || process.env.OPENROUTER_API_KEY;
   const prompt = JSON.stringify({concept:idea,releaseType:type,tone,audience,direction:variation});
   let response, content;
   if (provider === 'openrouter') {
-    if (!key) throw new Error('Set OPENROUTER_API_KEY on the server and restart.');
+    if (!key) throw new Error('Add your OpenRouter key in AI setup, or set OPENROUTER_API_KEY on the server.');
     response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
       method:'POST', headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},
       body:JSON.stringify({model,temperature:0.85,messages:[{role:'system',content:system},{role:'user',content:prompt}]}),
@@ -56,14 +58,16 @@ async function generate(input) {
 }
 http.createServer(async (req,res) => {
   const pathname = new URL(req.url,'http://localhost').pathname;
-  if (req.method === 'GET' && pathname === '/api/config') return send(res,200,{provider,model});
+  if (req.method === 'GET' && pathname === '/api/config') return send(res,200,{provider:defaultProvider,hasServerKey:Boolean(process.env.OPENROUTER_API_KEY)});
   if (req.method === 'POST' && pathname === '/api/generate') {
     let input;
     try { input = await readJson(req); } catch { return send(res,400,{error:'Invalid request.'}); }
     if (!input || typeof input.idea !== 'string' || !input.idea.trim() || input.idea.length > 1800 ||
         !['song','film'].includes(input.type) ||
         !['Cinematic','Dreamy','Intimate','Funny','High energy'].includes(input.tone) ||
-        !['Independent creators','Indie music fans','Short film lovers','Behind the scenes fans'].includes(input.audience)) {
+        !['Independent creators','Indie music fans','Short film lovers','Behind the scenes fans'].includes(input.audience) ||
+        (input.provider && !['openrouter','ollama'].includes(input.provider)) ||
+        (input.apiKey && (typeof input.apiKey !== 'string' || input.apiKey.length > 500))) {
       return send(res,400,{error:'Enter a concept and select a valid release type, tone and audience.'});
     }
     try { return send(res,200,await generate({...input,variation:Math.min(100,Math.max(0,Number(input.variation)||0))})); }
@@ -80,4 +84,4 @@ http.createServer(async (req,res) => {
     });
   }
   send(res,404,{error:'Not found'});
-}).listen(port,'127.0.0.1',()=>console.log('Signal Studio running at http://localhost:'+port+' using '+provider+' / '+model));
+}).listen(port,'127.0.0.1',()=>console.log('Signal Studio running at http://localhost:'+port));

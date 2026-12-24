@@ -13,6 +13,10 @@
 .title-card,.description,textarea,select,.primary,.secondary,.copy{border-radius:4px}
 .tabs,.tab{border-radius:4px}.mark{border-radius:4px}.title-card:hover{border-color:#ff805d66}
 .primary{letter-spacing:.015em}.secondary{font-weight:600}
+.setup{margin-top:19px;border:1px solid var(--line);background:#15151b;padding:13px}
+.setup summary{cursor:pointer;color:var(--coral);font-size:14px;font-weight:700}
+.setup-body{padding-top:13px}.setup input{width:100%;background:#111218;color:var(--text);border:1px solid #ffffff24;padding:12px;border-radius:4px;font:14px var(--mono)}
+.setup label{margin-top:12px}.setup a{color:var(--coral);text-decoration:underline}.setup .note{margin-top:7px}
 .placeholder{min-height:340px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:var(--muted);padding:25px;border:1px dashed var(--line);background:#11121866}
 .placeholder span{font:42px Georgia,serif;color:var(--coral);margin-bottom:12px}.placeholder strong{color:var(--text);font-size:17px}.placeholder p{font-size:13px;line-height:1.6;max-width:280px;margin:8px 0}
 [hidden]{display:none!important}
@@ -32,9 +36,22 @@
 <textarea id="idea" maxlength="1800" placeholder="Describe the story, sound or feeling…"></textarea>
 <div class="field-meta"><button class="text-btn" id="example">Load an example</button><span id="count"></span></div>
 <div class="row"><div><label for="tone">Tone</label><select id="tone"><option>Cinematic</option><option>Dreamy</option><option>Intimate</option><option>Funny</option><option>High energy</option></select></div><div><label for="audience">Audience</label><select id="audience"><option>Independent creators</option><option>Indie music fans</option><option>Short film lovers</option><option>Behind the scenes fans</option></select></div></div>
+<details class="setup" id="setup" open>
+<summary>AI setup</summary>
+<div class="setup-body">
+<label for="provider">AI provider</label>
+<select id="provider"><option value="openrouter">OpenRouter</option><option value="ollama">Ollama (local)</option></select>
+<div id="routerFields">
+<label for="apiKey">OpenRouter API key</label>
+<input id="apiKey" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your OpenRouter key">
+<p class="note">Create a key at <a href="https://openrouter.ai/keys" target="_blank" rel="noopener noreferrer">OpenRouter keys ↗</a>. Uses the free model router by default. The key stays in this page's memory and is sent to your local server for generation.</p>
+</div>
+<p class="note" id="ollamaHelp" hidden>Start Ollama and run <code>ollama pull llama3.2</code> first. No API key is needed.</p>
+</div>
+</details>
 <button class="primary" id="generate">✳ &nbsp; Generate with AI</button>
 <button class="secondary" id="demo" style="margin-top:10px">Preview demo kit</button>
-<p class="note" id="providerNote">Start the Node server and configure an AI provider to generate live results. Demo preview works without setup.</p>
+<p class="note" id="providerNote">Run node server.js and open http://localhost:3000 for AI generation. Demo preview works without setup.</p>
 </section>
 <section class="panel" aria-label="Release kit">
 <div class="panel-head"><h2>Release kit</h2><span class="index" id="batch">02 / Output</span></div>
@@ -210,7 +227,7 @@ async function generate(){
   el('generate').textContent='Generating with AI…';
   try{
     if(location.protocol==='file:')throw new Error('Run node server.js to use AI.');
-    const response=await fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idea,type,tone:el('tone').value,audience:el('audience').value,variation:batch})});
+    const response=await fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idea,type,tone:el('tone').value,audience:el('audience').value,variation:batch,provider:el('provider').value,apiKey:el('provider').value==='openrouter'?el('apiKey').value.trim():undefined})});
     const data=await response.json();
     if(!response.ok)throw new Error(data.error||'AI generation failed.');
     kit=data;renderKit(kit,'AI generated');
@@ -219,8 +236,15 @@ async function generate(){
     notify('AI generation unavailable. See the setup note.');
   }finally{busy=false;el('generate').disabled=false;el('again').disabled=false;el('generate').textContent='✳  Generate with AI';}
 }
+function updateProvider(){
+  const local=el('provider').value==='ollama';
+  el('routerFields').hidden=local;el('ollamaHelp').hidden=!local;
+}
+el('provider').addEventListener('change',updateProvider);
 if(location.protocol!=='file:')fetch('/api/config').then(r=>r.json()).then(c=>{
-  if(c.provider)el('providerNote').textContent='AI provider: '+c.provider+' · '+c.model+'. Configure it on the server before generating.';
+  if(c.provider==='ollama'||c.provider==='openrouter')el('provider').value=c.provider;
+  updateProvider();
+  el('providerNote').textContent=c.hasServerKey?'A server key is configured. You can also enter your own in AI setup.':'Choose a provider in AI setup, then click Generate with AI.';
 }).catch(()=>{});
 async function copy(text){
   try{await navigator.clipboard.writeText(text);notify('Copied to clipboard');}

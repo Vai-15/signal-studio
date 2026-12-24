@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111116">
+<title>Signal Studio — Release Idea Machine</title>
+<style>
+:root{color-scheme:dark;--bg:#111116;--panel:#19191f;--line:#ffffff19;--text:#f4f0e9;--muted:#a4a2af;--coral:#ff805d;--lime:#d2ed9a;--mono:Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 90% 0,#31223b 0,transparent 38%),var(--bg);color:var(--text);font-family:"Segoe UI",Arial,sans-serif;min-height:100vh}button,textarea,select{font:inherit}button{cursor:pointer}button:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--lime);outline-offset:3px}button{color:inherit}.shell{width:min(1200px,calc(100% - 64px));margin:auto}.top{height:72px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}.brand{display:flex;align-items:center;gap:11px;font-size:21px;font-weight:700;letter-spacing:-.05em}.mark{width:34px;height:34px;background:var(--coral);color:#19151b;display:grid;place-items:center;border-radius:8px}.mark svg{width:23px}.micro,.eyebrow,.index,.section-kicker{font:11px var(--mono);letter-spacing:.13em;text-transform:uppercase}.micro{color:var(--muted)}.hero{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:45px 0 32px}.eyebrow,.index{color:var(--coral)}h1{font:400 clamp(48px,7.2vw,94px)/.96 Georgia,serif;letter-spacing:-.065em;margin:14px 0 13px}h1 em{color:var(--coral);font-weight:400}.intro{color:var(--muted);font-size:16px;line-height:1.55;margin:0;max-width:590px}.art{width:210px;height:125px;position:relative;display:grid;place-items:center;overflow:hidden;flex-shrink:0}.art:before,.art:after{content:"";position:absolute;width:100px;height:100px;border:1px solid #ff805d66;border-radius:50%}.art:after{width:78px;height:78px;border-color:#d2ed9a66}.art span{font:italic 54px Georgia,serif;color:var(--coral);transform:rotate(-12deg);z-index:1}.art i{position:absolute;width:170px;height:1px;background:#ff805d44;transform:rotate(-30deg)}
+.workspace{display:grid;grid-template-columns:.88fr 1.12fr;gap:18px;align-items:start;padding-bottom:36px}.panel{background:linear-gradient(145deg,#222128,#19191f);border:1px solid var(--line);border-radius:15px;padding:24px;min-width:0}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:20px}.panel-head h2{font-size:23px;letter-spacing:-.045em;margin:0}.index{border:1px solid #ff805d44;border-radius:20px;padding:6px 9px;font-size:10px;white-space:nowrap}.tabs{display:flex;background:#121218;border:1px solid var(--line);border-radius:10px;padding:4px;gap:4px;margin-bottom:19px}.tab{flex:1;background:transparent;border:1px solid transparent;border-radius:7px;padding:10px;color:var(--muted);font-size:14px}.tab.active{background:#343039;border-color:#ff805d44;color:var(--text)}label{display:block;font-size:13px;font-weight:600;color:#d2cfd8;margin-bottom:8px}textarea,select{width:100%;border:1px solid #ffffff24;background:#111218;color:var(--text);border-radius:9px;padding:12px}textarea{min-height:145px;resize:vertical;line-height:1.55;font-size:14px}.field-meta{display:flex;justify-content:space-between;color:var(--muted);font:11px var(--mono);margin-top:5px}.text-btn{border:0;background:none;color:var(--coral);padding:0;font-size:12px}.text-btn:hover{text-decoration:underline}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:17px}select{font-size:13px}.primary{width:100%;border:0;background:var(--coral);color:#191419;border-radius:9px;padding:14px 12px;font-weight:700;margin-top:20px;transition:background .18s,transform .18s}.primary:hover{background:#ffa183;transform:translateY(-1px)}.note{font-size:12px;line-height:1.5;color:var(--muted);margin:12px 0 0}.pill{color:var(--lime);font:10px var(--mono);letter-spacing:.06em;text-transform:uppercase;border:1px solid #d2ed9a44;background:#d2ed9a0c;padding:6px 9px;border-radius:20px}.result-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:17px}.secondary,.copy{border:1px solid #ffffff26;background:#15151b;color:var(--text);border-radius:8px;padding:8px 11px;font-size:12px}.secondary{color:var(--coral);border-color:#ff805d66}.secondary:hover,.copy:hover{border-color:var(--lime);color:var(--lime)}.result-actions .pill{margin-right:auto}.section{border-top:1px solid var(--line);padding-top:15px;margin-top:15px}.section-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.section-kicker{color:var(--muted);font-size:10px}.title-card{display:flex;align-items:center;gap:11px;background:#121319;border:1px solid var(--line);border-radius:8px;padding:10px 11px;margin-bottom:7px}.title-card .num{color:var(--coral);font:11px var(--mono)}.title-card .title{flex:1;font-size:14px;line-height:1.45;overflow-wrap:anywhere}.title-card .copy{padding:5px 7px;color:var(--muted);font-size:11px}.description{white-space:pre-wrap;background:#121319;border:1px solid var(--line);border-radius:9px;padding:12px;font-size:13px;line-height:1.65;color:#d0ccd5;overflow-wrap:anywhere}.tags{display:flex;gap:6px;flex-wrap:wrap}.tag{font:11px var(--mono);color:var(--lime);border:1px solid #d2ed9a33;background:#d2ed9a0a;border-radius:20px;padding:6px 9px}.toast{position:fixed;z-index:5;bottom:20px;left:50%;transform:translateX(-50%);border-radius:8px;background:var(--lime);color:#111;padding:10px 16px;font-size:13px;box-shadow:0 4px 25px #0006}.toast[hidden]{display:none}footer{border-top:1px solid var(--line);padding:18px 0 24px;display:flex;justify-content:space-between;gap:10px;color:var(--muted);font:11px var(--mono)}
+.panel{border-radius:4px;border-top:2px solid #ff805d88;background:linear-gradient(135deg,#222128,#19191f)}
+.title-card,.description,textarea,select,.primary,.secondary,.copy{border-radius:4px}
+.tabs,.tab{border-radius:4px}.mark{border-radius:4px}.title-card:hover{border-color:#ff805d66}
+.primary{letter-spacing:.015em}.secondary{font-weight:600}
+.placeholder{min-height:340px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:var(--muted);padding:25px;border:1px dashed var(--line);background:#11121866}
+.placeholder span{font:42px Georgia,serif;color:var(--coral);margin-bottom:12px}.placeholder strong{color:var(--text);font-size:17px}.placeholder p{font-size:13px;line-height:1.6;max-width:280px;margin:8px 0}
+[hidden]{display:none!important}
+@media(max-width:760px){.shell{width:calc(100% - 32px)}.workspace{grid-template-columns:1fr}.art,.edition{display:none}.hero{padding:30px 0 22px}.panel{padding:17px}.row{grid-template-columns:1fr}footer{flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="shell top"><div class="brand"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M3 12h3l3-8 5 16 3-8h4"/></svg></span>Signal Studio</div><span class="micro edition">Creator tools / 01</span></header>
+<main class="shell">
+<section class="hero"><div><div class="eyebrow">Release idea machine</div><h1>From idea to <em>upload.</em></h1><p class="intro">Turn a song or short film concept into a YouTube release kit. Explore a new direction whenever inspiration calls.</p></div><div class="art" aria-hidden="true"><i></i><span>✳</span></div></section>
+<div class="workspace">
+<section class="panel">
+<div class="panel-head"><h2>Your concept</h2><span class="index">01 / Input</span></div>
+<div class="tabs" aria-label="Release type"><button class="tab active" data-type="song" aria-pressed="true">♫ Song</button><button class="tab" data-type="film" aria-pressed="false">▣ Short film</button></div>
+<label for="idea">What are you creating?</label>
+<textarea id="idea" maxlength="1800" placeholder="Describe the story, sound or feeling…"></textarea>
+<div class="field-meta"><button class="text-btn" id="example">Load an example</button><span id="count"></span></div>
+<div class="row"><div><label for="tone">Tone</label><select id="tone"><option>Cinematic</option><option>Dreamy</option><option>Intimate</option><option>Funny</option><option>High energy</option></select></div><div><label for="audience">Audience</label><select id="audience"><option>Independent creators</option><option>Indie music fans</option><option>Short film lovers</option><option>Behind the scenes fans</option></select></div></div>
+<button class="primary" id="generate">✳ &nbsp; Generate release kit</button>
+<p class="note">Local demo mode. Drafts use templates in your browser. Edit the concept or generate again to explore more options.</p>
+</section>
+<section class="panel" aria-label="Release kit">
+<div class="panel-head"><h2>Release kit</h2><span class="index" id="batch">02 / Output</span></div>
+<div class="placeholder" id="placeholder"><span>✳</span><strong>Your release kit starts here</strong><p>Describe your concept and click Generate release kit to reveal your options.</p></div>
+<div id="results" hidden>
+<div class="result-actions"><span class="pill" id="mode">● Demo draft</span><button class="secondary" id="again">↻ Generate again</button><button class="copy" id="copyAll">Copy all</button></div>
+<div aria-live="polite">
+<div class="section"><div class="section-head"><span class="section-kicker">01 / YouTube titles</span><button class="copy" data-copy="titles">Copy titles</button></div><div id="titles"></div></div>
+<div class="section"><div class="section-head"><span class="section-kicker">02 / Description</span><button class="copy" data-copy="description">Copy</button></div><div class="description" id="description"></div></div>
+<div class="section"><div class="section-head"><span class="section-kicker">03 / Hashtags</span><button class="copy" data-copy="tags">Copy</button></div><div class="tags" id="tags"></div></div>
+</div></div></section>
+</div></main>
+<footer class="shell"><span>Signal Studio / Release tools</span><span>Local workspace</span></footer>
+<div class="toast" id="toast" role="status" hidden></div>
+<script>
+const el=id=>document.getElementById(id);
+const examples={song:['A hazy synth song about seeing your ex on the last train home. Nostalgic, but hopeful.','An acoustic song about packing up a childhood bedroom before moving away.'],film:['A lighthouse keeper receives a distress call from a ship that vanished twenty years ago.','A night janitor finds a door in the museum that opens into tomorrow.']};
+let type='song',batch=0,kit,exampleIndex=0,timer;
+const drafts={song:examples.song[0],film:examples.film[0]};
+const directions=[
+  {match:['last train','ex'],titles:[['The Last Train Home | Original Song','A Ghost in the Window | Synth Song','We Almost Said Hello | Official Audio'],['Your Stop, My Silence | Original Song','The Passenger I Remember | Official Audio','Last Train, First Goodbye | Synth Pop'],['Neon Goodbyes | Original Song','For the One I Saw on the Train','The Ride Home Without You | Official Audio'],['Between Stations | Original Song','A Memory at Platform Four | Synth Song','The Night We Crossed Paths | Official Audio']]},
+  {match:['lighthouse','ship'],titles:[['The Signal at 1:13 AM | Short Film','A Ship Lost Twenty Years Ago | Short Film','The Lighthouse Keeper | Cinematic Short'],['Three Knocks in the Fog | Short Film','The Voice Beyond the Horizon | Short Film','Answer the Radio? | Short Film'],['When the Dead Air Speaks | Short Film','A Light for the Missing | Short Film','The Ship That Never Returned | Short Film'],['The Last Signal | Short Film','A Keeper Between Two Worlds | Short Film','The Call Across the Water | Short Film']]}
+];
+const toneTitles={
+  train:{
+    Dreamy:['Neon in the Window','A Memory Between Stations','The Slow Glow of Goodbye'],
+    Intimate:['I Almost Said Hello','You on the Last Train','The Words I Left Unsaid'],
+    Funny:['Of All the Trains, Yours','Exes in the Quiet Car','Please Mind the Goodbye'],
+    'High energy':['Last Train, No Looking Back','Neon Rush Home','Missed Stop, Found You']
+  },
+  lighthouse:{
+    Dreamy:['A Light Across the Water','Voices in the Sea Mist','The Horizon Remembers'],
+    Intimate:['I Still Hear Your Voice','The Call I Could Not Answer','A Light for the Missing'],
+    Funny:['The Ghost Ship Hotline','Please Hold, Lighthouse Speaking','A Very Late Distress Call'],
+    'High energy':['Answer the Distress Call','Signal Through the Storm','The Ship That Came Back']
+  }
+};
+const voice={
+  Cinematic:{lead:'A story unfolds around this moment',ending:'Watch or listen through to the end'},
+  Dreamy:{lead:'A little world of memory and possibility',ending:'Let the atmosphere carry you'},
+  Intimate:{lead:'At its heart is a personal moment',ending:'What did it make you feel'},
+  Funny:{lead:'Well, that got interesting',ending:'Tell us which moment made you smile'},
+  'High energy':{lead:'Jump straight into the action',ending:'Turn it up and tell us your favorite moment'}
+};
+const audienceCopy={
+  'Independent creators':{label:'Original',cta:'What would you create around this idea?'},
+  'Indie music fans':{label:'Indie Music',cta:'What sound or lyric stayed with you?'},
+  'Short film lovers':{label:'Short Film',cta:'How would you interpret the final frame?'},
+  'Behind the scenes fans':{label:'Creative Process',cta:'Which creative choice would you like us to unpack?'}
+};
+function styledTitles(base,clean,tone,audience){
+  const subject=clean.toLowerCase().includes('last train')?'train':clean.toLowerCase().includes('lighthouse')?'lighthouse':null;
+  let titles=base.map(t=>t.replace(/\s*[|—]\s*(Original Song|Official Audio|Synth Song|Synth Pop|Short Film|Cinematic Short|Cinematic Sounds)$/i,''));
+  if(subject&&toneTitles[subject][tone]){
+    const pool=toneTitles[subject][tone],offset=(batch*2)%pool.length;
+    titles=pool.map((_,i)=>pool[(i+offset)%pool.length]);
+  }else if(tone!=='Cinematic'&&!subject){
+    const core=titles[0].replace(/^(When |The Story of |A Story About )/i,'');
+    const frames={
+      Dreamy:['A Dream of ','Echoes of ','Somewhere Beyond '],
+      Intimate:['The Part I Remember: ','What I Never Said About ','A Quiet Moment: '],
+      Funny:['Well, That Happened: ','The Awkward Side of ','Just Another Day: '],
+      'High energy':['Here We Go: ','No Time to Lose: ','The Rush of ']
+    }[tone];
+    if(frames)titles=frames.map(p=>p+core);
+  }
+  const label=audienceCopy[audience].label;
+  const format=type==='film'?'Short Film':'Official Audio';
+  const audienceFrame={
+    'Independent creators':['','',''],
+    'Indie music fans':['','The Sound of ',''],
+    'Short film lovers':['','A Film About ',''],
+    'Behind the scenes fans':['','Inside the Idea: ','']
+  }[audience];
+  return titles.map((t,i)=>{
+    t=audienceFrame[i]+t;
+    const suffix=i===0?(audience==='Independent creators'?format:label):i===1?format:(type==='film'?'Cinematic Short':'Original Song');
+    const room=100-suffix.length-3;
+    const short=t.length>room?t.slice(0,room-1).replace(/\s+\S*$/,'')+'…':t;
+    return short+' | '+suffix;
+  });
+}
+function styledDescription(clean,tone,audience){
+  const v=voice[tone],a=audienceCopy[audience];
+  const hooks={
+    Cinematic:'A cinematic '+(type==='film'?'short film':'song')+' exploring the following premise',
+    Dreamy:'Drift into the atmosphere of this '+(type==='film'?'short film':'song'),
+    Intimate:'A close, personal '+(type==='film'?'short film':'song')+' about a moment that stays with you',
+    Funny:'A playful '+(type==='film'?'short film':'song')+' with a premise that takes an unexpected turn',
+    'High energy':'An energetic '+(type==='film'?'short film':'song')+' built around a vivid idea'
+  };
+  const audienceLead={
+    'Independent creators':'An independent release for creators exploring new ideas.',
+    'Indie music fans':'For listeners drawn to independent music, start with the feeling behind the sound.',
+    'Short film lovers':'For short film lovers, consider how the premise shapes the story.',
+    'Behind the scenes fans':'For curious viewers, this is a starting point for exploring the creative choices behind the release.'
+  }[audience];
+  return hooks[tone]+'.\n\n'+clean+'. '+audienceLead+'\n\n'+a.cta+'\n\nCreated by: [artist / studio]\nRelease link: [add link]';
+}
+const stop=new Set('about after again along among around before being could every from have into just like more most other over receives some that their them then there these they this through twenty what when where which while with would your song film short'.split(' '));
+function updateCount(){el('count').textContent=el('idea').value.length+' / 1800';}
+function notify(msg){el('toast').textContent=msg;el('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>el('toast').hidden=true,1800);}
+function setType(next){
+  if(next===type)return;
+  drafts[type]=el('idea').value;
+  type=next;exampleIndex=0;el('idea').value=drafts[type];updateCount();
+  document.querySelectorAll('.tab').forEach(b=>{const active=b.dataset.type===type;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});
+  batch=0;el('results').hidden=true;el('placeholder').hidden=false;
+}
+function titleDirections(raw,n){
+  const kind=type==='film'?'Short Film':'Original Song';
+  let premise=raw.split(/[.!?]/)[0].trim().replace(/^(?:an? |the )?(?:(?:cinematic|dreamy|intimate|hazy|acoustic|synth|indie|short|original)\s+)*(?:song|film|short film|track)\s+(?:about|where|in which)\s+/i,'');
+  premise=premise.replace(/^(?:about|where)\s+/i,'').trim();
+  const words=premise.split(/\s+/);
+  if(words.length>14)premise=words.slice(0,14).join(' ');
+  const titleCase=s=>s.replace(/\b\w+/g,(w,i)=>i>0&&/^(a|an|the|in|on|of|to|for|and|at|from|with|into)$/i.test(w)?w.toLowerCase():w.charAt(0).toUpperCase()+w.slice(1).toLowerCase());
+  const subject=premise.match(/^(.{2,55}?)\s+(receives|finds|hears|loses|returns|discovers|meets|remembers|waits|wakes|leaves|opens|follows|must|tries|sees)\b/i);
+  const core=titleCase(premise||raw);
+  const when=subject?'When '+titleCase(premise):'The Story of '+core;
+  const options=[
+    [subject?when:core,'The Story Behind '+core,core+' | '+kind],
+    ['Inside the World of '+core,subject?titleCase(premise)+' | '+kind:'A Moment of '+core,core+' — '+kind],
+    [subject?when:core+' | '+kind,'A Story About '+core,'The Feeling of '+core],
+    [core+' — '+kind,'The Story Behind '+core,subject?when+' | '+kind:'Remembering '+core]
+  ];
+  return options[n].map(s=>s.length>100?s.slice(0,97).replace(/\s+\S*$/,'')+'…':s);
+}
+function generate(){
+  const raw=el('idea').value.trim();
+  if(!raw){el('idea').focus();notify('Add a concept first');return;}
+  const clean=raw.replace(/[.!?]+$/,'');
+  const words=clean.match(/[\p{L}\p{N}]+/gu)||[];
+  const useful=[...new Set(words.map(w=>w.toLowerCase()).filter(w=>w.length>3&&!stop.has(w)))];
+  const titleCase=s=>s.replace(/\b\w/g,c=>c.toUpperCase());
+  const first=useful.slice(0,2).join(' ')||'New Story';
+  const second=useful.slice(2,4).join(' ')||first;
+  const a=titleCase(first),b=titleCase(second),tone=el('tone').value;
+  const kind=type==='film'?'Short Film':'Original Song';
+  const sets=[
+    [a+' | '+kind,'The story behind '+a+' | '+kind,tone+' '+(type==='film'?'Cinema':'Sounds')+' — '+a],
+    [b+' | '+kind,'A closer look at '+a+' | '+kind,a+' in '+(type==='film'?'frames':'sound')],
+    [a+': A '+tone+' '+(type==='film'?'Film':'Song'),b+' — '+kind,'Inside '+a+' | '+kind],
+    [b+' in focus | '+kind,'The world of '+a+' | '+kind,a+' — An Independent '+(type==='film'?'Film':'Song')]
+  ];
+  const n=batch%sets.length;
+  const openings=[clean+'.','Explore '+first+' in this '+(type==='film'?'short film':'original song')+'. '+clean+'.','A '+tone.toLowerCase()+' take on '+first+'. '+clean+'.','Step inside the world of '+first+'. '+clean+'.'];
+  const direction=directions.find(d=>d.match.every(w=>clean.toLowerCase().includes(w)));
+  const audience=el('audience').value;
+  kit={titles:styledTitles(direction?direction.titles[n]:titleDirections(clean,n),clean,tone,audience),description:styledDescription(clean,tone,audience),tags:[type==='film'?'#ShortFilm':'#OriginalMusic',type==='film'?'#IndieFilm':'#IndieMusic','#'+a.replace(/[^\p{L}\p{N}]/gu,''),'#CreativeStudio','#NewRelease']};
+  el('titles').replaceChildren();
+  kit.titles.forEach((t,i)=>{
+    const row=document.createElement('div');row.className='title-card';
+    const num=document.createElement('span');num.className='num';num.textContent='0'+(i+1);
+    const label=document.createElement('span');label.className='title';label.textContent=t;
+    const button=document.createElement('button');button.className='copy';button.textContent='Copy';button.addEventListener('click',()=>copy(t));
+    row.append(num,label,button);el('titles').append(row);
+  });
+  el('description').textContent=kit.description;el('tags').replaceChildren();
+  kit.tags.forEach(t=>{const span=document.createElement('span');span.className='tag';span.textContent=t;el('tags').append(span);});
+  el('placeholder').hidden=true;el('results').hidden=false;
+  el('batch').textContent='02 / Batch '+String(batch+1).padStart(2,'0');batch++;
+}
+async function copy(text){
+  try{await navigator.clipboard.writeText(text);notify('Copied to clipboard');}
+  catch{const box=document.createElement('textarea');box.value=text;document.body.append(box);box.select();const ok=document.execCommand('copy');box.remove();notify(ok?'Copied to clipboard':'Copy unavailable in this browser');}
+}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>setType(b.dataset.type)));
+el('idea').addEventListener('input',()=>{drafts[type]=el('idea').value;updateCount();});
+['tone','audience'].forEach(id=>el(id).addEventListener('change',()=>{
+  batch=0;kit=null;el('results').hidden=true;el('placeholder').hidden=false;
+  notify('Settings updated. Generate a new kit.');
+}));
+el('example').addEventListener('click',()=>{exampleIndex=(exampleIndex+1)%examples[type].length;el('idea').value=examples[type][exampleIndex];updateCount();});
+el('generate').addEventListener('click',()=>{batch=0;generate();});
+el('again').addEventListener('click',()=>{generate();notify('New draft direction');});
+document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',()=>{if(kit){const v=kit[b.dataset.copy];copy(Array.isArray(v)?v.join('\n'):v);}}));
+el('copyAll').addEventListener('click',()=>{if(kit)copy(kit.titles.join('\n')+'\n\n'+kit.description+'\n\n'+kit.tags.join(' '));});
+el('idea').value=examples.song[0];updateCount();
+</script>
+</body>
+</html>
